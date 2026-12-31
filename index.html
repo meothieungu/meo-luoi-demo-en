@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meo Luoi – Quiz practice website (demo)</title>
+<meta name="description" content="Meo Luoi demo: a quiz practice website for IT Project Management with 70 newly written questions.">
+<meta name="robots" content="noindex">
+<script>try{const t=localStorage.getItem('meodemoen.theme');if(t==='"light"'||t==='"dark"')document.documentElement.dataset.mode=JSON.parse(t)}catch(e){}
+try{const r=document.documentElement,m=r.dataset.mode||r.dataset.theme;r.classList.toggle('is-light',m?m==='light':!matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study buddy: relaxed, clear, a little playful; the work area stays calm
+   IDEA a lazy ginger cat's study corner: the cat naps on the stack of question cards it already beat
+   PICTURE the sleeping cat on a card stack, beside one big "Continue" button and the progress meter
+   COLOUR white ground, ginger #ffad4d band, deep ink #1f1b2e, pink nose #e8336d for what matters; night #15121f
+   TYPE Nunito throughout: 900 for titles and big numbers, 400-700 for text (rounded, soft)
+   LAYOUT laptop: ginger band = title + button left, cat right, deck tiles below; phone: title, cat, button, tiles, tab bar at the thumb */
+/* light/dark colours written the older way (no light-dark()) so older iPhones can read them */
+:root,:root[data-theme=light],html:root[data-mode=light]{color-scheme:light;--bg:#ffffff;--ink:#1f1b2e;--mute:#5b5470;--gin:#ffad4d;--ginink:#2a1a08;--gin2:#e8892a;--pale:#fff4e6;--line:#eadfd0;--card:#ffffff;--acc:#e8336d;--accink:#b8164c;--ok:#11824a;--okbg:#e3f6ec;--bad:#c42b2b;--badbg:#fde9e9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15121f;--ink:#f1ecf7;--mute:#aea6c2;--gin:#3a2a1c;--ginink:#ffd9a8;--gin2:#f2a24a;--pale:#211b2c;--line:#352d44;--card:#1c1828;--accink:#ff8cb0;--ok:#4fd18b;--okbg:#0f3324;--bad:#ff8a8a;--badbg:#3a1518}}
+:root[data-theme=dark],html:root[data-mode=dark]{color-scheme:dark;--bg:#15121f;--ink:#f1ecf7;--mute:#aea6c2;--gin:#3a2a1c;--ginink:#ffd9a8;--gin2:#f2a24a;--pale:#211b2c;--line:#352d44;--card:#1c1828;--accink:#ff8cb0;--ok:#4fd18b;--okbg:#0f3324;--bad:#ff8a8a;--badbg:#3a1518}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,.big,.num{font-family:Nunito,system-ui,sans-serif;font-weight:900}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.01em;margin:0;font-weight:800}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.1;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h3{font-size:19px;margin:0 0 10px;line-height:1.3}
+.muted{color:var(--mute);font-size:15px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--gin);color:var(--ginink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Nunito,sans-serif;font-weight:900;font-size:26px;text-decoration:none;color:inherit}
+nav.tabs{display:flex;gap:4px}
+nav.tabs button{border:0;background:transparent;padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:600;min-height:44px;color:var(--ginink);display:flex;align-items:center;gap:8px}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+nav.tabs svg{width:20px;height:20px;flex:none}
+main{padding-top:24px;padding-bottom:56px}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 18px;min-height:46px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.hot{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:center;padding-bottom:28px}
+.hero p{margin:8px 0 18px;font-size:17px;max-width:44ch}
+.go{display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:0;border-radius:20px;background:var(--ink);color:var(--bg);padding:16px 26px;cursor:pointer;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.45);box-shadow:0 5px 0 color-mix(in srgb,var(--ink) 55%,#000)}
+.go b{font-family:Nunito,sans-serif;font-weight:900;font-size:28px;line-height:1.1}
+.go span{font-size:15px;opacity:.85}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.45);box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 55%,#000)}
+.meter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px;max-width:460px}
+.meter div{background:var(--card);background:color-mix(in srgb,var(--bg) 70%,transparent);border-radius:14px;padding:8px 12px;color:var(--ink)}
+.meter .num{font-size:28px;font-weight:800;line-height:1.1;display:block}
+.meter small{font-size:13px;color:var(--mute)}
+.cat{width:100%;max-width:520px;justify-self:end;display:block}
+.tail{transform-origin:258px 128px;animation:sway 3.2s ease-in-out infinite}
+.z{animation:zz 3s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(-9deg)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,6px)}40%{opacity:1}100%{opacity:0;transform:translate(10px,-14px)}}
+/* the cat follows the theme: dark = asleep, light = awake and reaching for the fish */
+html:not(.is-light) .day,html.is-light .night{display:none}
+.fish{transform-origin:-12px 0;animation:swing 2.6s ease-in-out infinite}
+.arm{transform-origin:86px 124px;animation:reach 1.3s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
+@keyframes reach{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@media (prefers-reduced-motion:reduce){.tail,.z,.fish,.arm{animation:none}.flip{animation:none}}
+.sec-t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.deck{display:flex;flex-direction:column;gap:6px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;cursor:pointer;min-height:112px}
+.deck:hover{border-color:var(--ink)}
+.deck b{font-size:17px;line-height:1.3}
+.deck .muted{font-size:14px}
+.deck.hot{background:var(--pale);border-color:var(--gin2)}
+.bar{height:8px;background:var(--pale);border-radius:99px;overflow:hidden;margin-top:auto}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.note{margin-top:28px;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+.linkb{border:0;background:none;color:var(--accink);text-decoration:underline;cursor:pointer;padding:6px 0;font-size:14px;min-height:36px}
+/* card */
+.study{max-width:760px;margin:0 auto}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.prog{height:10px;background:var(--pale);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--gin2);transition:width .3s}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:clamp(18px,3.5vw,32px);box-shadow:0 4px 0 var(--line)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:12px}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;background:var(--pale);color:var(--ink)}
+.qen{font-size:clamp(19px,2.3vw,23px);line-height:1.4;font-weight:600;margin:0 0 8px}
+.qvi{color:var(--mute);margin:0 0 12px}
+.opts{display:flex;flex-direction:column;gap:9px;margin:14px 0 4px}
+.opt{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:11px 12px;cursor:pointer;min-height:52px}
+.opt:hover:not([disabled]){border-color:var(--ink)}
+.opt .l{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:15px}
+.opt .ov{display:block;color:var(--mute);font-size:15px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .l{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.sel{border-color:var(--ink);background:var(--pale)}
+.opt[disabled]{cursor:default}
+mark{background:rgba(232,51,109,.22);background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;border-radius:4px;padding:0 2px;font-weight:600}
+.res{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.verdict{font-family:Nunito,sans-serif;font-size:24px;font-weight:800;line-height:1.1;margin:0 0 6px}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--bad)}
+.hint{background:var(--pale);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:15px}
+.hint b{color:var(--accink)}
+.ctl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.toggle{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;min-height:44px}
+.toggle input{width:20px;height:20px;accent-color:var(--acc)}
+.flip{animation:fl .3s ease}
+@keyframes fl{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}}
+.done{text-align:center}
+.big{font-size:clamp(60px,10vw,92px);font-weight:800;line-height:1}
+.big small{font-size:.38em;color:var(--mute)}
+/* tips */
+.tips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.tipc{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px 20px}
+.tipc.wide{grid-column:1/-1}
+.wrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:15px;padding:3px 0}
+.wrow .bar{margin:0;height:12px}
+.wrow .bar i{background:var(--bad)}
+.wrow.g .bar i{background:var(--ok)}
+.wrow span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ex{border-left:3px solid var(--gin2);padding:4px 0 4px 12px;margin:10px 0;font-size:15px}
+.ex ol{margin:6px 0 0;padding-left:20px}
+.ex li.ok{color:var(--ok);font-weight:600}
+/* exam */
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:28px;font-family:Nunito,sans-serif;white-space:nowrap}
+.timer.low{color:var(--bad)}
+.ebar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-top:14px}
+.sheet button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;min-height:44px;cursor:pointer;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.sheet button.a{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sheet button.cur{outline:3px solid var(--acc);outline-offset:1px}
+.sheet button.s::after{content:"★";color:#f5b301;font-size:12px;margin-left:2px}
+.star{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 12px 4px 8px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.star svg{width:20px;height:20px;flex:none;fill:none}
+.star.on{color:var(--ink);border-color:#f5b301;background:var(--pale)}
+.star.on svg{fill:#f5b301;stroke:#c98a00}
+.pass{margin:6px 0 14px;font-weight:600}
+.stl{margin:0 0 14px;padding-left:18px;font-size:15px;line-height:1.6}
+.pass.ok{color:var(--ok)}
+.sheet button.r{background:var(--okbg);border-color:var(--ok);color:var(--ink)}
+.sheet button.w{background:var(--badbg);border-color:var(--bad);color:var(--ink)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:700px){.modes{grid-template-columns:minmax(0,1fr)}}
+select,#sq{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:46px;max-width:100%}
+#sq{width:100%;max-width:640px}
+.rev{border-top:1px solid var(--line);padding:16px 0}
+.demo{font-size:13px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 7px}
+.about{max-width:760px}.about h3{margin:26px 0 6px}.about p,.about li{max-width:68ch}.about ul{padding-left:20px;margin:6px 0}
+/* theory */
+details.ch{border:1.5px solid var(--line);border-radius:16px;margin:10px 0;background:var(--card)}
+details.ch>summary{cursor:pointer;padding:14px 18px;font-weight:700;min-height:52px;display:flex;align-items:center;gap:10px}
+details.ch[open]>summary{border-bottom:1px solid var(--line)}
+.chb{padding:4px 18px 16px}
+.chb h3{margin-top:16px}
+.chb p,.chb li{max-width:78ch}
+.chb ul{padding-left:20px}
+.chb i{font-style:normal;background:var(--pale);padding:0 4px;border-radius:4px}
+.k{background:var(--pale);padding:12px 14px;border-radius:10px}
+.tip{border:1px dashed var(--gin2);padding:10px 14px;border-radius:10px}
+.f{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:4px 18px;padding:12px 0;border-bottom:1px solid var(--line)}
+.fx{font-weight:600}.fx small{font-weight:400;color:var(--mute)}
+.f .ex{border:0;padding:0;margin:0;color:var(--mute)}
+.qk{background:var(--pale);border-left:4px solid var(--gin2);padding:10px 14px;border-radius:0 10px 10px 0;margin:8px 0 12px}
+.fb{border:1.5px solid var(--line);border-left:4px solid var(--gin2);border-radius:12px;padding:12px 16px;margin:12px 0}
+.fb .fx{font-size:17px;font-weight:700;margin:2px 0}
+.fb .lab{display:block;font-size:14px;margin-bottom:2px}
+.fk,.fe{margin-top:10px;font-size:15px}
+.fk p,.fe p{margin:2px 0}
+.fe .lab{color:var(--accink)}
+.fe .eg{margin:8px 0;padding-left:10px;border-left:2px solid var(--line)}
+.fe .sol{padding-left:14px}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:560px;margin:10px 0}
+.grid4 div{background:var(--pale);padding:12px;border-radius:10px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--pale);font-weight:600}
+.scroll{overflow-x:auto}
+.hit{border-top:1px solid var(--line);padding:14px 0}
+.hit summary{cursor:pointer;color:var(--accink);font-weight:600;min-height:40px;display:flex;align-items:center}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100vw - 32px)}
+.toast button{background:var(--gin);border:0;border-radius:8px;padding:8px 12px;font-weight:700;color:#2a1a08;cursor:pointer;min-height:40px}
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:16px}
+.modal .card{max-width:440px;width:100%}
+[hidden]{display:none!important}
+.logo,nav.tabs button{white-space:nowrap}
+nav.tabs{margin-left:auto}
+.theme{display:flex;align-items:center;gap:8px;border:1.5px solid rgba(128,128,128,.45);border:1.5px solid color-mix(in srgb,var(--ginink) 35%,transparent);background:transparent;color:var(--ginink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.theme:hover{background:rgba(255,255,255,.22);background:color-mix(in srgb,var(--bg) 25%,transparent)}
+.theme svg{width:20px;height:20px}
+@media(max-width:640px){
+ .hero{grid-template-columns:minmax(0,1fr);gap:8px;padding-bottom:22px}
+ .cat{order:-1;max-width:340px;justify-self:center;margin-top:-6px}
+ .go{width:100%}
+ .meter{max-width:none}
+}
+@media(max-width:960px){
+ .theme{margin-left:auto}
+ nav.tabs{margin-left:0;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+ nav.tabs button{flex-direction:column;gap:2px;padding:6px 4px;font-size:12px;border-radius:12px;color:var(--mute);flex:1}
+ nav.tabs button[aria-selected=true]{background:var(--pale);color:var(--ink)}
+ body{padding-bottom:76px}
+ .tips{grid-template-columns:minmax(0,1fr)}
+ .f{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.wrow{grid-template-columns:6.5em minmax(0,1fr) 3.2em}.toast{bottom:84px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <a class="logo" href="#home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M5 30 Q4 12 8 6 L13 12 Q17 10 21 12 L26 6 Q30 12 29 30 Z" fill="currentColor"/><path class="night" d="M11 21 q2 2 4 0 M19 21 q2 2 4 0" stroke="var(--gin)" stroke-width="2" fill="none" stroke-linecap="round"/><path class="day" d="M11 22 q2 -3 4 0 M19 22 q2 -3 4 0" stroke="var(--gin)" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Meo Luoi <span class="demo">demo</span></a>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" data-v="home" id="t-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
+      <button role="tab" data-v="about" id="t-about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>About</button>
+      <button role="tab" data-v="study" id="t-study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg>Study</button>
+      <button role="tab" data-v="exam" id="t-exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Mock exam</button>
+      <button role="tab" data-v="search" id="t-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</button>
+    </nav>
+    <button class="theme" id="theme" aria-label="Switch between light and dark theme"></button>
+  </div>
+  <div class="hero" id="hero">
+    <div>
+      <h1>Exam prep for lazy people</h1>
+      <p>Read less, practice more. Pick an answer and see at once if it is right. Questions you miss come back until you know them.</p>
+      <button class="go" id="goBtn"><b id="goT">Continue</b><span id="goD"></span></button>
+      <div class="meter" id="meter"></div>
+    </div>
+    <svg class="cat" viewBox="-48 0 388 210" role="img" aria-label="An orange cat lying on a stack of question cards">
+      <g class="day fish"><path d="M-10 0 V60" stroke="#6b5b48" stroke-width="2.2"/><path d="M-44 74 Q-14 52 16 74 Q-14 96 -44 74 Z" fill="#d9a35f" stroke="#1f1b2e" stroke-width="3" stroke-linejoin="round"/><path d="M16 74 L34 58 L31 90 Z" fill="#c98d45" stroke="#1f1b2e" stroke-width="3" stroke-linejoin="round"/><path d="M-24 66 v16 M-14 63 v22 M-4 64 v20 M6 68 v12" stroke="#a8712f" stroke-width="2.4" stroke-linecap="round"/><circle cx="-34" cy="71" r="3" fill="#1f1b2e"/></g>
+      <ellipse cx="175" cy="196" rx="150" ry="10" fill="#000" opacity=".12"/>
+      <g transform="rotate(-4 170 170)"><rect x="40" y="150" width="270" height="40" rx="10" fill="#fff" stroke="#1f1b2e" stroke-width="3"/><path d="M60 166h120M60 176h80" stroke="#cbbfae" stroke-width="4" stroke-linecap="round"/></g>
+      <g transform="rotate(3 170 150)"><rect x="52" y="128" width="250" height="38" rx="10" fill="#fff" stroke="#1f1b2e" stroke-width="3"/><circle cx="276" cy="147" r="9" fill="#11824a"/><path d="M271 147l4 4 6-8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+      <g class="tail"><path d="M252 126 C300 122 318 150 300 176 C292 188 278 186 280 176" fill="none" stroke="#e8892a" stroke-width="16" stroke-linecap="round"/><path d="M290 172 C286 182 280 182 280 176" fill="none" stroke="#fff3e0" stroke-width="16" stroke-linecap="round"/></g>
+      <path d="M78 130 C70 84 120 60 180 62 C238 64 268 92 262 130 Z" fill="#ffad4d" stroke="#1f1b2e" stroke-width="3"/>
+      <path d="M150 66 q6 20 0 36 M180 63 q8 22 2 40 M210 66 q8 20 4 38 M236 76 q6 16 4 30" stroke="#e8892a" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M82 128 C84 116 110 112 128 122 L130 130 Z" fill="#fff3e0" stroke="#1f1b2e" stroke-width="3"/>
+      <g class="day arm"><path d="M86 124 Q52 120 26 100" stroke="#1f1b2e" stroke-width="21" fill="none" stroke-linecap="round"/><path d="M86 124 Q52 120 26 100" stroke="#ffad4d" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="24" cy="98" r="11" fill="#fff3e0" stroke="#1f1b2e" stroke-width="3"/><path d="M17 94 l3 3 M23 90 l1 4 M30 92 l-2 3" stroke="#1f1b2e" stroke-width="2" stroke-linecap="round"/></g>
+      <g><path d="M58 70 L64 34 L88 58 Z" fill="#ffad4d" stroke="#1f1b2e" stroke-width="3" stroke-linejoin="round"/><path d="M118 58 L140 34 L144 72 Z" fill="#ffad4d" stroke="#1f1b2e" stroke-width="3" stroke-linejoin="round"/><path d="M66 44 L80 58 L68 62Z M134 46 L136 64 L124 60Z" fill="#ff9bb6"/>
+      <ellipse cx="100" cy="92" rx="50" ry="40" fill="#ffad4d" stroke="#1f1b2e" stroke-width="3"/>
+      <path d="M86 58 q4 10 0 18 M100 54 q4 10 0 20 M114 58 q4 10 0 18" stroke="#e8892a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="night" d="M72 92 q10 8 20 0 M108 92 q10 8 20 0" stroke="#1f1b2e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <g class="day"><ellipse cx="80" cy="88" rx="8" ry="10" fill="#1f1b2e"/><ellipse cx="116" cy="88" rx="8" ry="10" fill="#1f1b2e"/><circle cx="77" cy="84" r="3" fill="#fff"/><circle cx="113" cy="84" r="3" fill="#fff"/></g>
+      <path d="M96 104 l4 4 l4 -4 z" fill="#e8336d"/><path d="M100 108 q-6 8 -12 4 M100 108 q6 8 12 4" stroke="#1f1b2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M52 100 h-22 M54 108 l-20 6 M148 100 h22 M146 108 l20 6" stroke="#1f1b2e" stroke-width="2" stroke-linecap="round" opacity=".6"/></g>
+      <g class="night" font-family="Nunito,sans-serif" font-weight="800" fill="currentColor"><text class="z" x="150" y="40" font-size="22">z</text><text class="z" x="168" y="24" font-size="16" style="animation-delay:1s">z</text><text class="z" x="182" y="12" font-size="12" style="animation-delay:2s">z</text></g>
+    </svg>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section id="v-home">
+    <div class="sec-t"><h2>Choose a set to study</h2><span class="muted">Pick any set, in any order</span></div>
+    <div class="decks" id="decks"></div>
+    <div class="note"><b>Demo version:</b> 7 chapters, each with 10 newly written questions and short theory notes. Progress is saved separately on each device and browser. <a href="#about" style="color:var(--accink)">More about the project</a>
+      <br><button class="linkb" id="reset">Clear study progress on this device</button></div>
+  </section>
+  <section id="v-about" hidden><div class="about">
+    <h2>About the Meo Luoi project</h2>
+    <p>Meo Luoi (“Lazy Cat” in Vietnamese) is a quiz practice website for the IT Project Management course. It was made for my own exam revision, then shared with classmates for free (12/2026).</p>
+    <h3>The problem</h3>
+    <p>There was a lot to revise, spread over many files. Going through it by hand was slow, and it was hard to see which topics were weak.</p>
+    <h3>The solution</h3>
+    <ul><li>Pick an answer and see at once whether it is right, and why.</li><li>Missed questions come back in the same round and go into the “Missed questions” set.</li><li>Mock exams are timed and scored, and show which chapters need more work.</li><li>Questions can be searched by keyword, with theory and formulas on the same page.</li></ul>
+    <h3>Who did what</h3>
+    <ul><li><b>Project owner:</b> identified the needs, designed the learning flow, gave tasks to the AI, tried the website, collected feedback and decided what to change.</li><li><b>AI Agent (Claude):</b> wrote the code and helped draft the content as instructed.</li></ul>
+    <h3>Results</h3>
+    <p>56 users and 306 visits in the 24 hours before the exam. Feedback on version 3 was used to improve version 4.</p>
+    <h3>About this demo</h3>
+    <p>The demo has 70 questions, 10 per chapter, newly written with the help of AI. No questions from the course materials are used. No login is needed, and your progress is saved only in your browser. This is the English version; the original website was used in Vietnamese.</p>
+    <div class="row" style="margin-top:20px"><button class="btn hot" id="tryD">Try Chapter 1</button></div></div></section>
+  <section id="v-study" hidden></section>
+  <section id="v-exam" hidden></section>
+  <section id="v-search" hidden>
+    <h2>Search</h2>
+    <p class="muted">Find questions by keyword. Theory and formulas are below.</p>
+    <input id="sq" type="search" placeholder="For example: EAC, RACI, risk, sprint…" autocomplete="off" aria-label="Keyword">
+    <p class="muted" id="sqStat"></p>
+    <div id="sqList"></div>
+    <div id="theory" style="margin-top:22px"></div>
+  </section>
+</div></main>
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+<div class="modal" id="modal" hidden><div class="card"><h3 id="mTitle"></h3><p id="mText"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="mNo">Go back</button><button class="btn pri" id="mYes">Confirm</button></div></div></div>
+<script>
+window.CHAPTERS=[{"n": 1, "s": "Foundations", "vi": "Foundations of IT project management", "intro": "<p>What a project is, how it differs from daily work, and what success really means.<\/p>", "secs": [{"t": "Projects vs. operations", "h": "<p class=\"qk\"><b>In short:<\/b> A project <b>creates a change<\/b> and then ends. Operations <b>keep things running<\/b> every day.<\/p><table><thead><tr><th><\/th><th>Project<\/th><th>Operations<\/th><\/tr><\/thead><tbody><tr><td>Time<\/td><td>Has an end point<\/td><td>Repeats continuously<\/td><\/tr><tr><td>Example<\/td><td>Installing new sales software<\/td><td>Using that software to sell every day<\/td><\/tr><\/tbody><\/table>", "calc": false}, {"t": "From output to value", "h": "<p>An <b>output<\/b> is what gets delivered (the software). An <b>outcome<\/b> is the change it brings (faster stock counts). A <b>benefit<\/b> is the measurable gain (hours saved). If every output is delivered but nobody uses it, there is still no value.<\/p>", "calc": false}]}, {"n": 2, "s": "Initiation & requirements", "vi": "Project initiation and requirements", "intro": "<p>Why the project is worth doing, who is involved and what they really need.<\/p>", "secs": [{"t": "Two opening documents", "h": "<p class=\"qk\"><b>In short:<\/b> The business case answers <b>“Is it worth doing?”<\/b> The project charter says <b>“You may start, and this person is in charge.”<\/b><\/p><p><b>Functional<\/b> requirements say what the system can do; <b>non-functional<\/b> requirements say how well it does it (fast, secure, stable).<\/p>", "calc": false}, {"t": "Formula: simple payback", "h": "<div class=\"fb\"><span class=\"lab\">Payback period<\/span><p class=\"fx\">Initial cost ÷ Net benefit per year<\/p><div class=\"fe\"><p><b class=\"lab\">Example<\/b>Spend 60 million, gain 20 million a year → 60 ÷ 20 = 3 years.<\/p><\/div><\/div>", "calc": true}]}, {"n": 3, "s": "Planning", "vi": "Project planning", "intro": "<p>Breaking down the work, scheduling, estimating and assigning roles.<\/p>", "secs": [{"t": "WBS and the critical path", "h": "<p class=\"qk\"><b>In short:<\/b> A WBS splits the project into small parts. The critical path is the <b>longest chain of tasks<\/b>; a delay there delays the whole project.<\/p><p>A <b>RACI<\/b> chart assigns roles: who does the work (R), who answers for the result (A), who is consulted (C) and who is kept informed (I).<\/p>", "calc": false}, {"t": "Formulas: PERT and slack", "h": "<div class=\"fb\"><span class=\"lab\">PERT expected time<\/span><p class=\"fx\">(O + 4M + P) ÷ 6<\/p><div class=\"fe\"><p><b class=\"lab\">Example<\/b>Optimistic 3, most likely 5, pessimistic 13 days → (3 + 20 + 13) ÷ 6 = 6 days.<\/p><\/div><\/div><div class=\"fb\"><span class=\"lab\">Slack of a path<\/span><p class=\"fx\">Length of the critical path − Length of that path<\/p><div class=\"fe\"><p><b class=\"lab\">Example<\/b>Critical path 15 days, other path 11 days → 4 days of slack.<\/p><\/div><\/div>", "calc": true}]}, {"n": 4, "s": "Agile & tools", "vi": "Delivery approaches and tools", "intro": "<p>When to plan everything upfront and when to work in short cycles.<\/p>", "secs": [{"t": "Choosing a delivery approach", "h": "<table><thead><tr><th>Approach<\/th><th>Best when<\/th><\/tr><\/thead><tbody><tr><td>Predictive<\/td><td>Requirements are clear and rarely change<\/td><\/tr><tr><td>Adaptive (Agile)<\/td><td>Requirements are still changing and early feedback is needed<\/td><\/tr><tr><td>Hybrid<\/td><td>Some parts are clear and others are not<\/td><\/tr><\/tbody><\/table><p>The <b>Sprint Review<\/b> looks at the product; the <b>Retrospective<\/b> looks at how the team works.<\/p>", "calc": false}, {"t": "Formula: velocity", "h": "<div class=\"fb\"><span class=\"lab\">Sprints needed<\/span><p class=\"fx\">Remaining points ÷ Average velocity (rounded up)<\/p><div class=\"fe\"><p><b class=\"lab\">Example<\/b>95 points left, 20 points per Sprint → 4.75 → 5 Sprints needed.<\/p><\/div><\/div>", "calc": true}]}, {"n": 5, "s": "Monitoring & EVM", "vi": "Monitoring and control", "intro": "<p>Knowing where the project stands and handling change in a controlled way.<\/p>", "secs": [{"t": "Risk or issue?", "h": "<p class=\"qk\"><b>In short:<\/b> A <b>risk<\/b> is something that <b>might<\/b> happen. An <b>issue<\/b> is something that <b>has<\/b> happened.<\/p><p>Every change goes through the same steps: record → assess the impact → get a decision from the right person → update the plan.<\/p>", "calc": false}, {"t": "Formulas: EVM", "h": "<table><thead><tr><th>Term<\/th><th>Meaning<\/th><\/tr><\/thead><tbody><tr><td>PV<\/td><td>Value of the work that should be done by now<\/td><\/tr><tr><td>EV<\/td><td>Value of the work actually done<\/td><\/tr><tr><td>AC<\/td><td>Money actually spent<\/td><\/tr><tr><td>BAC<\/td><td>Total budget<\/td><\/tr><\/tbody><\/table><div class=\"fb\"><span class=\"lab\">Cost and schedule performance<\/span><p class=\"fx\">CPI = EV ÷ AC &nbsp;·&nbsp; SPI = EV ÷ PV<\/p><div class=\"fe\"><p><b class=\"lab\">Example<\/b>EV 80, AC 100, PV 100 → CPI 0.8 and SPI 0.8: over budget and behind schedule.<\/p><\/div><\/div><div class=\"fb\"><span class=\"lab\">Forecasting the total cost<\/span><p class=\"fx\">EAC = BAC ÷ CPI &nbsp;·&nbsp; ETC = EAC − AC<\/p><div class=\"fe\"><p><b class=\"lab\">Example<\/b>BAC 300, CPI 0.75 → EAC = 400.<\/p><\/div><\/div>", "calc": true}]}, {"n": 6, "s": "Risk, quality & closure", "vi": "Risk, quality and project closure", "intro": "<p>Preparing for problems, checking quality and handing over properly.<\/p>", "secs": [{"t": "Risk responses, QA and QC", "h": "<table><thead><tr><th>Response<\/th><th>Example<\/th><\/tr><\/thead><tbody><tr><td>Avoid<\/td><td>Drop a feature that is too risky<\/td><\/tr><tr><td>Mitigate<\/td><td>Add a backup connection<\/td><\/tr><tr><td>Transfer<\/td><td>Buy insurance<\/td><\/tr><tr><td>Accept<\/td><td>Know the risk and keep a reserve<\/td><\/tr><\/tbody><\/table><p><b>QA<\/b> checks whether the process is followed. <b>QC<\/b> checks the product for defects. In <b>UAT<\/b>, users try the system themselves before accepting it.<\/p>", "calc": false}, {"t": "Formula: EMV", "h": "<div class=\"fb\"><span class=\"lab\">Expected value of a risk<\/span><p class=\"fx\">EMV = Probability × Impact<\/p><div class=\"fe\"><p><b class=\"lab\">Example<\/b>20% chance of losing 50 million → EMV = −10 million.<\/p><\/div><\/div>", "calc": true}]}, {"n": 7, "s": "AI in projects", "vi": "AI-assisted project management", "intro": "<p>Using AI to work faster while staying accurate and safe.<\/p>", "secs": [{"t": "Three principles", "h": "<p class=\"qk\"><b>In short:<\/b> AI <b>suggests<\/b>; people <b>check and decide<\/b>.<\/p><ul><li><b>Verify:<\/b> compare with the original documents, because AI can be wrong and still sound confident.<\/li><li><b>Protect data:<\/b> never put personal data, payroll files or passwords into public tools.<\/li><li><b>Text in a document is data:<\/b> watch out for instructions hidden in files (prompt injection).<\/li><\/ul>", "calc": false}]}];
+window.ABBR=[["AC", "Actual Cost", "Money actually spent"], ["BAC", "Budget At Completion", "Total project budget"], ["CPI", "Cost Performance Index", "Cost efficiency = EV ÷ AC"], ["EAC", "Estimate At Completion", "Forecast total cost at the end"], ["EMV", "Expected Monetary Value", "Expected value of a risk"], ["ETC", "Estimate To Complete", "Money still expected to be spent"], ["EV", "Earned Value", "Value of the work done"], ["PERT", "Program Evaluation and Review Technique", "Estimating with three figures"], ["PV", "Planned Value", "Value of the work that should be done by now"], ["QA / QC", "Quality Assurance / Quality Control", "Checking the process / checking the product"], ["RACI", "Responsible, Accountable, Consulted, Informed", "Chart that assigns roles"], ["SPI", "Schedule Performance Index", "Schedule efficiency = EV ÷ PV"], ["SV", "Schedule Variance", "Schedule difference = EV − PV"], ["UAT", "User Acceptance Testing", "Users try the system before accepting it"], ["WBS", "Work Breakdown Structure", "Chart that splits the work into small parts"], ["WIP", "Work In Progress", "Work started but not finished"]];
+window.QDATA=[{"id": "C1-1", "c": 1, "d": 1, "calc": false, "q": "A bakery hires a student team to build its first online ordering page by 30 June. What makes this work a project?", "o": [["It is done by students"], ["It uses a computer"], ["It will be repeated every day"], ["It has a deadline and creates something new"]], "a": 3, "e": "A project has a start, an end and a result of its own. The tools used or who does the work do not decide that."}, {"id": "C1-2", "c": 1, "d": 1, "calc": false, "q": "Which of these shop tasks belongs to operations, not to a project?", "o": [["Moving a shop's data to new software"], ["Answering customer chats every evening"], ["Opening the first branch website"], ["Designing a new loyalty app"]], "a": 1, "e": "Operations are repeated to keep things running. The other three tasks are done once and create a change."}, {"id": "C1-3", "c": 1, "d": 1, "calc": false, "q": "Three constraints are often drawn as a triangle around a project. Which set is it?", "o": [["People, tools, office"], ["Design, code, logo"], ["Profit, tax, salary"], ["Scope, time, cost"]], "a": 3, "e": "The triangle is scope, time and cost. When one side moves, the other two usually have to move as well."}, {"id": "C1-4", "c": 1, "d": 2, "calc": false, "q": "A clinic wants online booking, digital records and an SMS reminder, run as three related projects to cut waiting time. What is the group called?", "o": [["A sprint"], ["A work package"], ["A program"], ["A portfolio"]], "a": 2, "e": "A program is a group of related projects managed together for a shared benefit. A portfolio is broader: it covers all investments, related or not."}, {"id": "C1-5", "c": 1, "d": 2, "calc": false, "q": "New stock software is live, and shop staff now count stock in one hour instead of four. What is the shorter counting time?", "o": [["An assumption"], ["A constraint"], ["An outcome"], ["An output"]], "a": 2, "e": "The software is the output, the thing delivered. The change in how people work because of it is the outcome."}, {"id": "C1-6", "c": 1, "d": 2, "calc": false, "q": "The client asks to add a payment feature but keep the same date and budget. What should the project manager explain first?", "o": [["How the added scope affects time, cost and quality"], ["That testing can be cancelled"], ["That the feature is technically boring"], ["That clients may not request changes"]], "a": 0, "e": "When scope grows, something else has to change. The first step is to show the client the impact so you can decide together."}, {"id": "C1-7", "c": 1, "d": 2, "calc": false, "q": "Why are IT projects often harder to track than building a wall?", "o": [["Software never changes"], ["Progress in software is hard to see directly"], ["Walls need no planning"], ["Software has no cost"]], "a": 1, "e": "Software is invisible: “80% done” is hard to check by eye, so you need working versions and clear completion criteria."}, {"id": "C1-8", "c": 1, "d": 3, "calc": false, "q": "A school app was delivered on time and on budget, yet almost no parent uses it. Which judgement is fairest?", "o": [["It is a full success because the dates were met"], ["It was managed efficiently but has not created value"], ["It was never a project"], ["The budget must have been wrong"]], "a": 1, "e": "On time and on budget is project management success. Product success also needs real users and real benefits."}, {"id": "C1-9", "c": 1, "d": 3, "calc": false, "q": "A manager changes the launch date but does not review the test plan, training and vendor contract. Which practice is missing?", "o": [["Integration management"], ["Daily operations"], ["Portfolio selection"], ["Logo design"]], "a": 0, "e": "Integration management treats the project as one whole: when one part changes, check everything it affects."}, {"id": "C1-10", "c": 1, "d": 3, "calc": false, "q": "Two branches install the same sales software, but with different data and staff. Why can each installation be its own project?", "o": [["Projects may not reuse anything"], ["Every purchase is a project"], ["Each has its own context, goals and end point"], ["The software code must be rewritten"]], "a": 2, "e": "“Unique” refers to the context and the mix of requirements. Reusing existing software can still be a separate project."}, {"id": "C2-1", "c": 2, "d": 1, "calc": false, "q": "Which document explains why an organization should spend money on a project?", "o": [["User password list"], ["Test report"], ["Meeting invitation"], ["Business case"]], "a": 3, "e": "A business case sets out the problem, cost, benefits and risks so people can decide whether the project is worth doing."}, {"id": "C2-2", "c": 2, "d": 1, "calc": false, "q": "What does a project charter mainly give the project manager?", "o": [["A guarantee of success"], ["Formal authority to start and use resources"], ["A finished product"], ["A list of software bugs"]], "a": 1, "e": "The charter is the project's “birth certificate”: it formally authorizes the project and gives the project manager authority."}, {"id": "C2-3", "c": 2, "d": 1, "calc": false, "q": "Who is a stakeholder of a new library system?", "o": [["Anyone affected by it, such as librarians and readers"], ["People who paid in cash"], ["The programmers and nobody else"], ["Fans of the city football club"]], "a": 0, "e": "A stakeholder is anyone who affects the project or is affected by it, not only the people who build it."}, {"id": "C2-4", "c": 2, "d": 2, "calc": false, "q": "Which requirement is non-functional?", "o": [["Staff can print an invoice"], ["Users can cancel an order"], ["Managers can export a report"], ["Search results appear within two seconds"]], "a": 3, "e": "Non-functional requirements say how well the system works (fast, secure, stable). The other three say what it can do."}, {"id": "C2-5", "c": 2, "d": 2, "calc": false, "q": "The plan says: “We believe the supplier will deliver scanners by 5 March.” What is this statement?", "o": [["A constraint"], ["A defect"], ["An assumption"], ["A benefit"]], "a": 2, "e": "Something treated as true without being certain is an assumption. If it turns out wrong, the plan suffers, so record it and keep track of it."}, {"id": "C2-6", "c": 2, "d": 2, "calc": false, "q": "Which objective is written in a SMART way?", "o": [["Make accounting much better"], ["Finish quickly and cheaply"], ["Use modern technology"], ["Cut invoice entry time from 10 to 4 minutes by 30 September"]], "a": 3, "e": "A number, a specific task and a deadline make it possible to tell whether the objective was met."}, {"id": "C2-7", "c": 2, "d": 2, "calc": true, "q": "A booking system costs 60 million VND and saves 20 million VND each year. Ignoring other costs, what is the simple payback period?", "o": [["3 years"], ["2 years"], ["4 years"], ["12 years"]], "a": 0, "e": "Payback = initial cost ÷ yearly saving = 60 ÷ 20 = 3 years."}, {"id": "C2-8", "c": 2, "d": 3, "calc": true, "q": "Software costs 90 million VND. It saves 40 million VND a year but needs 10 million VND a year for support. What is the simple payback period?", "o": [["2.25 years"], ["3 years"], ["1.8 years"], ["9 years"]], "a": 1, "e": "Net saving per year = 40 − 10 = 30 million. Payback = 90 ÷ 30 = 3 years. Forgetting the support cost gives 2.25."}, {"id": "C2-9", "c": 2, "d": 3, "calc": false, "q": "The chief accountant has strong influence but shows little interest in the new system. What is the best approach?", "o": [["Send them every technical log"], ["Ask them to write the code"], ["Keep them satisfied with short, relevant updates"], ["Leave them out until launch day"]], "a": 2, "e": "High power, low interest → keep satisfied: send short updates on what matters to them, without ignoring or overloading them."}, {"id": "C2-10", "c": 2, "d": 3, "calc": false, "q": "Sales wants orders editable at any time; accounting wants orders locked after invoicing. What should the analyst do first?", "o": [["Follow whoever spoke first"], ["Build the version that is easier to code"], ["Bring both sides together to clarify the need behind each rule"], ["Delete both requirements"]], "a": 2, "e": "When requirements conflict, find each side's real reason first, then choose a solution, such as allowing changes through an adjustment note."}, {"id": "C3-1", "c": 3, "d": 1, "calc": false, "q": "What does a WBS do?", "o": [["Breaks the project scope into smaller deliverables"], ["Draws the company logo"], ["Records money received"], ["Lists staff birthdays"]], "a": 0, "e": "A WBS (work breakdown structure) splits a large project into small parts that are easier to assign, estimate and check."}, {"id": "C3-2", "c": 3, "d": 1, "calc": false, "q": "In a RACI chart, how many people should normally be Accountable for one task?", "o": [["At least five"], ["One"], ["Everyone in the team"], ["None"]], "a": 1, "e": "Accountable means the person who answers for the result. With one person, nobody can pass the blame. Several people can be Responsible for doing the work."}, {"id": "C3-3", "c": 3, "d": 1, "calc": true, "q": "Entering old customer records needs 36 hours of effort. One person can give 6 hours a day. How many working days are needed?", "o": [["216 days"], ["30 days"], ["6 days"], ["4.5 days"]], "a": 2, "e": "Duration = effort ÷ daily capacity = 36 ÷ 6 = 6 days."}, {"id": "C3-4", "c": 3, "d": 2, "calc": false, "q": "Which path in a network diagram decides the shortest possible project duration?", "o": [["The longest path, called the critical path"], ["The cheapest path"], ["The path with the fewest tasks"], ["The path drawn at the top"]], "a": 0, "e": "The project is finished only when its longest path is finished. A one-day delay on the critical path delays the whole project by a day unless the team makes up the time."}, {"id": "C3-5", "c": 3, "d": 2, "calc": true, "q": "Task A takes 4 days and task B takes 7 days; both start on day one. Task C takes 3 days and starts after both finish. What is the shortest duration?", "o": [["14 days"], ["7 days"], ["10 days"], ["11 days"]], "a": 2, "e": "C has to wait for the longer task, B: 7 + 3 = 10 days. Adding all three to get 14 is wrong because A and B run in parallel."}, {"id": "C3-6", "c": 3, "d": 2, "calc": false, "q": "A team estimates a new shop website from the actual cost of a similar shop website last year. Which technique is this?", "o": [["Bottom-up estimating"], ["Random sampling"], ["Three-point estimating"], ["Analogous estimating"]], "a": 3, "e": "Using a similar past project is analogous estimating. It is quick, but less accurate than adding up small work packages."}, {"id": "C3-7", "c": 3, "d": 2, "calc": false, "q": "Design is late. The manager starts building screens that are already approved while the rest of the design continues. What is this technique?", "o": [["Crashing"], ["Scope creep"], ["Fast tracking"], ["Resource leveling"]], "a": 2, "e": "Fast tracking overlaps tasks that would normally run one after another, at the risk of rework. Crashing means adding people or money."}, {"id": "C3-8", "c": 3, "d": 3, "calc": true, "q": "A task has an optimistic time of 3 days, most likely 5 days and pessimistic 13 days. What is the PERT expected time?", "o": [["7 days"], ["6 days"], ["5 days"], ["8 days"]], "a": 1, "e": "PERT = (O + 4M + P) ÷ 6 = (3 + 20 + 13) ÷ 6 = 36 ÷ 6 = 6 days. A simple average gives 7, which is not the PERT formula."}, {"id": "C3-9", "c": 3, "d": 3, "calc": true, "q": "Work packages cost 180 million VND in total. The team adds a 10% contingency reserve. What is the cost baseline?", "o": [["180 million VND"], ["162 million VND"], ["190 million VND"], ["198 million VND"]], "a": 3, "e": "The cost baseline includes the contingency reserve: 180 + 10% × 180 = 198 million."}, {"id": "C3-10", "c": 3, "d": 3, "calc": true, "q": "Path X lasts 15 days and path Y lasts 11 days. Both begin and end together. How much slack does path Y have?", "o": [["4 days"], ["0 days"], ["26 days"], ["11 days"]], "a": 0, "e": "Slack = critical path − this path = 15 − 11 = 4 days. Path Y can slip by up to 4 days and the project still finishes on time."}, {"id": "C4-1", "c": 4, "d": 1, "calc": false, "q": "Who orders the Product Backlog in Scrum?", "o": [["The internet provider"], ["The office receptionist"], ["The Product Owner"], ["The newest developer"]], "a": 2, "e": "The Product Owner is responsible for the value of the product, so they decide what comes first."}, {"id": "C4-2", "c": 4, "d": 1, "calc": false, "q": "Why does a Scrum team meet for 15 minutes each day?", "o": [["To check progress and adjust the plan for the next day"], ["To present to the press"], ["To calculate salaries"], ["To sign supplier contracts"]], "a": 0, "e": "The Daily Scrum lasts 15 minutes at most. It helps the developers look at the Sprint Goal together and adjust."}, {"id": "C4-3", "c": 4, "d": 1, "calc": true, "q": "A team finished 12, 18 and 15 story points in its last three Sprints. What is the average velocity?", "o": [["12 points"], ["15 points"], ["18 points"], ["45 points"]], "a": 1, "e": "Average = (12 + 18 + 15) ÷ 3 = 45 ÷ 3 = 15 points per Sprint."}, {"id": "C4-4", "c": 4, "d": 2, "calc": false, "q": "Requirements are fixed by law, stable and fully known. Which delivery approach fits best?", "o": [["Predictive"], ["No approach at all"], ["Trial and error"], ["Adaptive with weekly changes"]], "a": 0, "e": "When requirements are clear and rarely change, planning everything upfront makes sense. Agile is most useful when requirements are still changing."}, {"id": "C4-5", "c": 4, "d": 2, "calc": false, "q": "On a Kanban board, the “Testing” column has a limit of 3 and already holds 3 cards. A developer finishes a new card. What should happen?", "o": [["Raise the limit each time it is full"], ["Delete one card from testing"], ["Help clear testing before moving the card"], ["Put the card straight into Done"]], "a": 2, "e": "A WIP limit reveals bottlenecks. The team should clear the bottleneck together instead of adding more work to it."}, {"id": "C4-6", "c": 4, "d": 2, "calc": false, "q": "At the end of a Sprint, users try the new screen and comment on it. Which event is this?", "o": [["Daily Scrum"], ["Sprint Retrospective"], ["Sprint Planning"], ["Sprint Review"]], "a": 3, "e": "The Review looks at the product and collects feedback. The Retrospective looks at how the team works together."}, {"id": "C4-7", "c": 4, "d": 2, "calc": true, "q": "The backlog holds 120 points and the team's velocity is about 20 points per Sprint. How many Sprints are forecast?", "o": [["20 Sprints"], ["6 Sprints"], ["100 Sprints"], ["5 Sprints"]], "a": 1, "e": "Sprints = remaining points ÷ velocity = 120 ÷ 20 = 6. This is a forecast and will change if the scope or velocity changes."}, {"id": "C4-8", "c": 4, "d": 3, "calc": true, "q": "A backlog has 95 points and average velocity is 20 points per two-week Sprint. How many weeks should be planned in whole Sprints?", "o": [["10 weeks"], ["9.5 weeks"], ["8 weeks"], ["5 weeks"]], "a": 0, "e": "95 ÷ 20 = 4.75 → round up to 5 Sprints. 5 × 2 weeks = 10 weeks."}, {"id": "C4-9", "c": 4, "d": 3, "calc": false, "q": "A screen is coded but not tested, and the Definition of Done includes testing. How should its points count this Sprint?", "o": [["Double, to motivate the team"], ["All of the points"], ["Half of the points"], ["Zero, because it is not Done"]], "a": 3, "e": "Work that does not meet the Definition of Done does not count yet. Counting half would inflate the velocity and distort the forecast."}, {"id": "C4-10", "c": 4, "d": 3, "calc": false, "q": "An accounting rollout has fixed legal reports but unclear dashboard needs. Which plan makes the most sense?", "o": [["Hybrid: plan the reports upfront, build dashboards in short cycles"], ["Freeze the dashboard design on day one"], ["Change the legal reports every week"], ["Wait until nothing is unclear"]], "a": 0, "e": "Use a predictive approach for the stable part and an adaptive approach for the unclear part. This combination is called hybrid."}, {"id": "C5-1", "c": 5, "d": 1, "calc": false, "q": "Requests keep being added without review, and the project slowly grows. What is this called?", "o": [["Sprint review"], ["Risk transfer"], ["Fast tracking"], ["Scope creep"]], "a": 3, "e": "Scope creep is uncontrolled growth in scope. To prevent it, send every change through a review process."}, {"id": "C5-2", "c": 5, "d": 1, "calc": false, "q": "The server failed this morning. Where should the team record it?", "o": [["The project charter"], ["The risk register as a future possibility"], ["The issue log"], ["The WBS"]], "a": 2, "e": "Something that has already happened is an issue. Something that might happen is a risk."}, {"id": "C5-3", "c": 5, "d": 1, "calc": true, "q": "Earned value is 80 million VND and actual cost is 100 million VND. What is the CPI?", "o": [["1.25"], ["180"], ["20"], ["0.80"]], "a": 3, "e": "CPI = EV ÷ AC = 80 ÷ 100 = 0.8. Below 1 means the project is spending more than the value it has earned."}, {"id": "C5-4", "c": 5, "d": 2, "calc": false, "q": "A project shows SPI = 1.1 and CPI = 0.9. What does this mean?", "o": [["Ahead of schedule but over budget"], ["Ahead of schedule and under budget"], ["Behind schedule but under budget"], ["Behind schedule and over budget"]], "a": 0, "e": "Above 1 is good, below 1 is bad. SPI is about schedule and CPI is about cost."}, {"id": "C5-5", "c": 5, "d": 2, "calc": false, "q": "A client asks by phone for a new export button. What should happen before the team builds it?", "o": [["Build it tonight as a favour"], ["Log the request, assess its impact and get a decision"], ["Hide it from the sponsor"], ["Refuse, since calls do not count"]], "a": 1, "e": "Even small changes should leave a trace: record → assess the impact → get a decision from the right person → update the plan."}, {"id": "C5-6", "c": 5, "d": 2, "calc": true, "q": "At today's date, planned value is 50 million VND and earned value is 45 million VND. What is the schedule variance?", "o": [["+5 million VND"], ["−5 million VND"], ["0.9 million VND"], ["95 million VND"]], "a": 1, "e": "SV = EV − PV = 45 − 50 = −5 million. A negative number means the project is behind schedule."}, {"id": "C5-7", "c": 5, "d": 2, "calc": false, "q": "Which report is most useful to a busy sponsor?", "o": [["One page: status, main risks and decisions needed"], ["Every chat message this month"], ["A list of office supplies"], ["The full source code"]], "a": 0, "e": "Decision makers need to know where the project stands, what could go wrong and what they have to decide."}, {"id": "C5-8", "c": 5, "d": 3, "calc": true, "q": "A project has BAC = 300 million VND and CPI = 0.75. If the current cost performance continues, what is EAC?", "o": [["225 million VND"], ["300 million VND"], ["400 million VND"], ["375 million VND"]], "a": 2, "e": "EAC = BAC ÷ CPI = 300 ÷ 0.75 = 400 million. Multiplying instead gives 225, which makes no sense for a project that is over budget."}, {"id": "C5-9", "c": 5, "d": 3, "calc": true, "q": "A project has EAC = 260 million VND and has already spent 140 million VND. How much more is expected to be spent?", "o": [["400 million VND"], ["260 million VND"], ["140 million VND"], ["120 million VND"]], "a": 3, "e": "ETC = EAC − AC = 260 − 140 = 120 million."}, {"id": "C5-10", "c": 5, "d": 3, "calc": true, "q": "Budget is 200 million VND. The plan says 50% should be complete; 40% is complete and 100 million VND is spent. What are CPI and SPI?", "o": [["CPI 1.0, SPI 0.4"], ["CPI 1.25, SPI 0.8"], ["CPI 0.8, SPI 0.8"], ["CPI 0.8, SPI 1.25"]], "a": 2, "e": "PV = 50% × 200 = 100; EV = 40% × 200 = 80; AC = 100. CPI = 80 ÷ 100 = 0.8; SPI = 80 ÷ 100 = 0.8."}, {"id": "C6-1", "c": 6, "d": 1, "calc": false, "q": "Buying insurance for delivery trucks is which risk response?", "o": [["Accept"], ["Exploit"], ["Transfer"], ["Avoid"]], "a": 2, "e": "Passing the financial loss to another party, here the insurance company, is called risk transfer."}, {"id": "C6-2", "c": 6, "d": 1, "calc": false, "q": "Who should perform user acceptance testing?", "o": [["The person who wrote the code, working alone"], ["Real or representative users"], ["The database vendor"], ["Nobody, if the code runs"]], "a": 1, "e": "UAT asks whether the system works for the real job, so the people testing it should be its users."}, {"id": "C6-3", "c": 6, "d": 1, "calc": true, "q": "A risk is rated 3 for likelihood and 5 for impact. What is its score when the two are multiplied?", "o": [["15"], ["2"], ["8"], ["35"]], "a": 0, "e": "Risk score = likelihood × impact = 3 × 5 = 15. The score helps decide which risks to handle first."}, {"id": "C6-4", "c": 6, "d": 2, "calc": false, "q": "The team reviews whether everyone follows the agreed testing process. Is this quality assurance or quality control?", "o": [["Risk transfer"], ["Quality control, because it finds bugs"], ["Neither, it is procurement"], ["Quality assurance, because it looks at the process"]], "a": 3, "e": "QA looks at the way of working. QC looks at the finished product to find defects."}, {"id": "C6-5", "c": 6, "d": 2, "calc": false, "q": "A shop runs its old and new sales systems side by side for one month and compares results. Which changeover method is this?", "o": [["Pilot"], ["Phased"], ["Parallel"], ["Direct cutover"]], "a": 2, "e": "Running in parallel is safe because the old system is there to compare with, but data has to be entered twice."}, {"id": "C6-6", "c": 6, "d": 2, "calc": true, "q": "There is a 20% chance of a server failure costing 50 million VND. What is the expected monetary value of this threat?", "o": [["−50 million VND"], ["−2.5 million VND"], ["+10 million VND"], ["−10 million VND"]], "a": 3, "e": "EMV = probability × impact = 20% × (−50) = −10 million. It is negative because this is a loss."}, {"id": "C6-7", "c": 6, "d": 2, "calc": false, "q": "Why hold a lessons-learned meeting when a project closes?", "o": [["To delete the project documents"], ["To add new features for free"], ["To choose someone to blame"], ["So the next project can repeat what worked and avoid what did not"]], "a": 3, "e": "An organization improves only when lessons are written down. That is different from looking for someone to blame."}, {"id": "C6-8", "c": 6, "d": 3, "calc": true, "q": "A 40 million VND loss has a 30% chance of happening. A backup line costing 3 million VND cuts the chance to 5%. What is the net expected saving?", "o": [["10 million VND"], ["7 million VND"], ["−1 million VND"], ["12 million VND"]], "a": 1, "e": "Before: 30% × 40 = 12. After: 5% × 40 = 2. The saving is 10; minus the cost of 3, that leaves 7 million."}, {"id": "C6-9", "c": 6, "d": 3, "calc": true, "q": "Of 250 test cases, 225 pass in round one and 240 pass in round two. By how many percentage points does the pass rate rise?", "o": [["4 points"], ["15 points"], ["10 points"], ["6 points"]], "a": 3, "e": "Round one: 225 ÷ 250 = 90%. Round two: 240 ÷ 250 = 96%. The rise is 6 percentage points."}, {"id": "C6-10", "c": 6, "d": 3, "calc": false, "q": "The system passed testing, but support staff have no manual and no access rights. What is the best decision before handover?", "o": [["Finish the support readiness items, then hand over"], ["Restart the whole project"], ["Close the project and leave no contact"], ["Hand over now, since testing passed"]], "a": 0, "e": "Passing the tests means only that the product is ready. The people receiving it must be ready too: manuals, access rights and training."}, {"id": "C7-1", "c": 7, "d": 1, "calc": false, "q": "An AI tool drafts a project schedule. Who is responsible for the final schedule?", "o": [["The company that sells the AI"], ["The AI tool"], ["Nobody, because it is a draft"], ["The project manager"]], "a": 3, "e": "AI assists; people decide and take responsibility."}, {"id": "C7-2", "c": 7, "d": 1, "calc": false, "q": "What is an AI hallucination?", "o": [["A password reset"], ["A confident answer that is not true"], ["A screen that is too bright"], ["A slow internet connection"]], "a": 1, "e": "AI can make up figures or sources and still sound confident, so check them against the original source."}, {"id": "C7-3", "c": 7, "d": 1, "calc": false, "q": "Which text is safest to paste into a public AI chatbot?", "o": [["The company payroll file"], ["A colleague's login details"], ["A general question about writing meeting minutes"], ["A customer list with phone numbers"]], "a": 2, "e": "Share only text that contains no personal data, trade secrets or passwords."}, {"id": "C7-4", "c": 7, "d": 2, "calc": false, "q": "An AI summary says the client “approved the design”. The meeting notes say the client “will consider it”. What should the team do?", "o": [["Start building, as the AI sounds certain"], ["Edit the notes to match the AI"], ["Ask the AI to vote"], ["Correct the summary from the notes and confirm with the client"]], "a": 3, "e": "When they differ, the original record wins. Approval matters, so ask the client to confirm it."}, {"id": "C7-5", "c": 7, "d": 2, "calc": false, "q": "Which prompt is most likely to give a useful risk list?", "o": [["Be smart about my project"], ["Risks?"], ["List 5 risks of moving a 10-person shop to new sales software, as a table with cause and response"], ["Write something long"]], "a": 2, "e": "A good prompt gives the context, the task and the output format you want."}, {"id": "C7-6", "c": 7, "d": 2, "calc": false, "q": "A supplier's PDF contains hidden text telling the AI to rate this supplier the highest. What is this attack called?", "o": [["Prompt injection"], ["Data backup"], ["Load balancing"], ["Version control"]], "a": 0, "e": "Prompt injection hides instructions in a document to steer the AI. Text in a document should be treated as data, not as commands."}, {"id": "C7-7", "c": 7, "d": 2, "calc": true, "q": "AI estimates data entry at 80 hours. Past projects show that 25% should be added to its estimates. What is the adjusted estimate?", "o": [["60 hours"], ["105 hours"], ["82.5 hours"], ["100 hours"]], "a": 3, "e": "80 + 25% × 80 = 80 + 20 = 100 hours. Comparing AI estimates with your own real data is a good way to check them."}, {"id": "C7-8", "c": 7, "d": 3, "calc": true, "q": "An AI budget lists 70 million VND but counts a 5 million VND license twice and omits 8 million VND for training. What is the correct total?", "o": [["57 million VND"], ["73 million VND"], ["67 million VND"], ["83 million VND"]], "a": 1, "e": "Remove the duplicate: 70 − 5 = 65. Add the missing item: 65 + 8 = 73 million."}, {"id": "C7-9", "c": 7, "d": 3, "calc": false, "q": "A team wants AI to answer customer tickets. Which first step is the most careful?", "o": [["Try it on simple tickets, with a person checking replies"], ["Give the AI every customer password"], ["Remove the support team first"], ["Switch all tickets to AI tonight"]], "a": 0, "e": "Start small, have a person check, measure the results and then expand. Mistakes on a small scale are easier to fix."}, {"id": "C7-10", "c": 7, "d": 3, "calc": false, "q": "An AI tool gives a 95% confidence score to a late-delivery prediction. What should the manager do with it?", "o": [["Ignore it, as AI is never right"], ["Change the plan at once, as 95% is proof"], ["Tell the client the project has failed"], ["Check the data behind it before changing the plan"]], "a": 3, "e": "The model gives itself the confidence score, so it is not proof. Treat it as a reminder to go and check."}];
+</script>
+<script>
+{
+const Q = window.QDATA || [], CH = window.CHAPTERS || [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = 'ABCD';
+const pl = (n, w = 'question') => `${n} ${w}${n === 1 ? '' : 's'}`;
+const store = {get(k,d){try{const v=localStorage.getItem('meodemoen.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('meodemoen.'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle = a => {a = a.slice(); for (let i = a.length - 1; i > 0; i--) {const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]} return a};
+const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const byId = new Map(Q.map(q => [q.id, q]));
+const dname = d => ['', 'Easy', 'Medium', 'Hard'][d];
+let known = store.get('known', {}), wrong = store.get('wrong', {}), seen = store.get('seen', {});
+const prefs = Object.assign({auto:true}, store.get('prefs', {}));
+const save = () => { store.set('known', known); store.set('wrong', wrong); store.set('seen', seen) };
+
+/* ---------- light / dark switch ---------- */
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>';
+const isDark = () => { const r = document.documentElement.dataset, t = r.mode || r.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches };
+new MutationObserver(() => paintTheme()).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => paintTheme());
+function paintTheme(){ const d = isDark(); document.documentElement.classList.toggle('is-light', !d); $('#theme').innerHTML = (d ? SUN : MOON) + `<span>${d ? 'Light' : 'Dark'}</span>`; $('#theme').setAttribute('aria-label', d ? 'Switch to light theme' : 'Switch to dark theme') }
+$('#theme').onclick = () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.mode = t; store.set('theme', t); paintTheme() };
+paintTheme();
+
+/* ---------- toast + modal ---------- */
+let undoFn = null, toastT = 0;
+function toast(msg, undo){ $('#toastMsg').textContent = msg; undoFn = undo; $('#toastUndo').hidden = !undo; $('#toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('#toast').hidden = true; undoFn = null }, 6000) }
+$('#toastUndo').onclick = () => { if (undoFn) undoFn(); undoFn = null; $('#toast').hidden = true };
+function ask(title, text, yes){ $('#mTitle').textContent = title; $('#mText').textContent = text; $('#modal').hidden = false; $('#mYes').onclick = () => { $('#modal').hidden = true; yes() }; $('#mNo').onclick = () => { $('#modal').hidden = true }; $('#mNo').focus() }
+
+const mk = esc;
+
+/* ---------- decks ---------- */
+const DECKS = [
+  {k:'wrong', t:'Missed questions', d:'Questions you got wrong, to review until you get them right', l:() => Q.filter(q => wrong[q.id])},
+  {k:'star', t:'Starred questions', d:'Questions you starred while studying or in an exam', l:() => Q.filter(q => star[q.id]).sort((a, b) => star[a.id] - star[b.id])},
+  {k:'calc', t:'Calculations', d:'Calculation questions from all chapters, mixed', l:() => Q.filter(q => q.calc)},
+  ...CH.map(c => ({k:'c' + c.n, t:`Chapter ${c.n}. ${c.s}`, d:c.vi, l:() => Q.filter(q => q.c === c.n)})),
+  {k:'mix', t:'Mix everything', d:'Random questions from all chapters', l:() => Q}
+];
+const deckOf = k => DECKS.find(d => d.k === k);
+const kn = l => l.filter(q => known[q.id] === 1).length;
+/* rounds: 20 questions each; fewer than 10 left over join the last round, 10 or more become their own round */
+const chunks = n => { if (n <= 20) return [n]; const k = Math.floor(n / 20), r = n - 20 * k, s = Array(k).fill(20); if (r >= 10) s.push(r); else s[k - 1] += r; return s };
+const dyn = k => k === 'wrong' || k === 'star';
+let passes = store.get('pass', {});
+function passOf(k){ const l = deckOf(k).l(); let p = passes[k];
+  if (!p || p.r >= p.sizes.length || p.ids.length !== l.length || p.ids.some(id => !byId.has(id))) {
+    p = {ids: [...shuffle(l.filter(q => known[q.id] !== 1)), ...shuffle(l.filter(q => known[q.id] === 1))].map(q => q.id), sizes: chunks(l.length), r: 0};
+    passes[k] = p; store.set('pass', passes) }
+  return p }
+const nextRound = (k, n) => { const p = passes[k]; return p && p.r < p.sizes.length && p.ids.length === n ? p.r : 0 };
+/* starred questions */
+let star = store.get('star', {});
+const starBtn = id => `<button class="star${star[id] ? ' on' : ''}" data-star="${esc(id)}" aria-pressed="${!!star[id]}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>${star[id] ? 'Starred' : 'Star'}</span></button>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-star]'); if (!b) return; e.preventDefault();
+  const id = b.dataset.star; if (star[id]) delete star[id]; else star[id] = Date.now(); store.set('star', star);
+  document.querySelectorAll('[data-star="' + CSS.escape(id) + '"]').forEach(x => { x.outerHTML = starBtn(id) });
+  if (ex && !ex.done && location.hash === '#exam') { const s = document.querySelector(`.sheet button[data-k="${ex.cur}"]`); if (s) s.classList.toggle('s', !!star[id]) }
+  toast(star[id] ? 'Saved to “Starred questions”' : 'Star removed') });
+
+/* ---------- routing ---------- */
+const views = ['home', 'about', 'study', 'exam', 'search'];
+function route(){ let v = location.hash.slice(1); if (!views.includes(v)) v = 'home';
+  views.forEach(x => { $('#v-' + x).hidden = x !== v; $('#t-' + x).setAttribute('aria-selected', x === v) });
+  $('#hero').hidden = v !== 'home'; clearTimeout(autoT);
+  ({home:renderHome, about:() => { $('#tryD').onclick = () => start('c1') }, study:renderStudy, exam:renderExam, search:renderTra})[v](); }
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.v });
+window.addEventListener('hashchange', () => { route(); window.scrollTo({top:0}) });
+
+/* ---------- home ---------- */
+let S = store.get('sess', null); if (S && !deckOf(S.k)) S = null;
+function suggest(){
+  if (S && !S.end && S.i < S.ids.length) return {t:'Continue', d:`${deckOf(S.k).t} · ${pl(S.ids.length - S.i)} left`, run:() => { location.hash = 'study' }};
+  const nW = Object.keys(wrong).length;
+  if (nW >= 5) return {t:'Continue', d:`Review ${pl(nW, 'missed question')}`, run:() => start('wrong')};
+  for (const k of [...CH.map(c => 'c' + c.n), 'calc']) { const l = deckOf(k).l(); if (kn(l) < l.length * .8) return {t:kn(l) ? 'Continue' : 'Start', d:`${deckOf(k).t} · ${kn(l)}/${l.length} known`, run:() => start(k)} }
+  return {t:'30-question exam', d:'You know most of it now. Try a mock exam', run:() => { location.hash = 'exam' }};
+}
+function renderHome(){ const sg = suggest(), nS = Object.keys(seen).length, nK = Object.values(known).filter(v => v === 1).length, nW = Object.keys(wrong).length;
+  $('#goT').textContent = sg.t; $('#goD').textContent = sg.d; $('#goBtn').onclick = sg.run;
+  $('#meter').innerHTML = `<div><span class="num">${nS}</span><small>seen / ${Q.length}</small></div><div><span class="num">${nK}</span><small>known</small></div><div><span class="num">${nW}</span><small>missed, to review</small></div>`;
+  $('#decks').innerHTML = DECKS.map(d => { const l = d.l(), k = kn(l), hot = (d.k === 'wrong' || d.k === 'star') && l.length, N = chunks(l.length).length;
+    return `<button class="deck${hot ? ' hot' : ''}" data-k="${d.k}"><b>${esc(d.t)}</b><span class="muted">${esc(d.d)}</span><span class="muted">${dyn(d.k) ? pl(l.length) : `Known ${k}/${l.length} · next round ${nextRound(d.k, l.length) + 1}/${N}`}</span>${dyn(d.k) ? '' : `<span class="bar"><i style="width:${l.length ? k / l.length * 100 : 0}%"></i></span>`}</button>` }).join('');
+  $('#decks').querySelectorAll('.deck').forEach(b => b.onclick = () => { const d = deckOf(b.dataset.k); if (!d.l().length) { toast(b.dataset.k === 'wrong' ? 'No missed questions yet. Try a few first!' : b.dataset.k === 'star' ? 'No starred questions yet. Press “Star” while studying or in an exam to save one.' : 'This set is empty'); return } start(b.dataset.k) }) }
+$('#reset').onclick = () => { if (!Object.keys(seen).length) { toast('There is no progress to clear yet'); return }
+  ask('Clear progress?', 'This clears all seen, known and missed questions on this device. You can undo it right afterwards.', () => {
+    const back = {known, wrong, seen, sess:S}; known = {}; wrong = {}; seen = {}; S = null; save(); store.set('sess', null); renderHome();
+    toast('Progress cleared', () => { ({known, wrong, seen} = back); S = back.sess; save(); store.set('sess', S); renderHome() }) }) };
+
+/* ---------- study session ---------- */
+let autoT = 0;
+function start(k){ const l = deckOf(k).l(); let ids, pr = null;
+  if (dyn(k)) { ids = (k === 'wrong' ? l.slice().sort((a, b) => wrong[a.id] - wrong[b.id]) : l).map(q => q.id); ids = ids.slice(0, chunks(ids.length)[0]) }
+  else { const p = passOf(k), off = p.sizes.slice(0, p.r).reduce((a, b) => a + b, 0); pr = p.r; ids = p.ids.slice(off, off + p.sizes[p.r]) }
+  if (k.startsWith('c')) ids = ids.map(id => byId.get(id)).sort((a, b) => a.d - b.d).map(q => q.id);
+  S = {k, ids, pr, i:0, pick:null, right:0, n:0, re:[], end:false}; store.set('sess', S); location.hash = 'study'; route() }
+function roundNote(d){ const p = S.pr != null && passes[S.k]; if (!p) return '';
+  const tot = p.ids.length, doneN = p.sizes.slice(0, p.r).reduce((a, b) => a + b, 0);
+  if (p.r >= p.sizes.length) return `<p class="pass ok">${esc(d.t)}: all ${tot}/${tot} questions covered, none left out.</p>`;
+  const left = p.sizes.length - p.r;
+  return `<p class="pass">${esc(d.t)}: ${doneN}/${tot} questions covered · ${pl(left, 'round')} (${pl(tot - doneN)}) to go.</p>` }
+function againTxt(){ const p = S.pr != null && passes[S.k];
+  if (!p) { const n = deckOf(S.k).l().length; return n ? `Keep going (${pl(chunks(n)[0])})` : 'Keep going' }
+  if (p.r >= p.sizes.length) return 'Start again';
+  return `Do round ${p.r + 1}/${p.sizes.length} (${pl(p.sizes[p.r])})` }
+const roundTxt = () => { const p = S && S.pr != null && passes[S.k]; return p ? `round ${S.pr + 1}/${p.sizes.length}` : '' };
+function optsHtml(q, pick, show){ return q.o.map((o, k) => { let c = ''; if (show) { if (k === q.a) c = 'right'; else if (k === pick) c = 'wrong' }
+  return `<button class="opt ${c}" data-k="${k}" ${show ? 'disabled' : ''}><span class="l">${L[k]}</span><span>${show ? mk(o[0]) : esc(o[0])}</span></button>` }).join('') }
+function explain(q, pick){ const ok = pick === q.a;
+  let h = `<div class="res"><p class="verdict ${ok ? 'ok' : 'no'}">${pick == null ? 'Answer' : ok ? 'Correct!' : 'Not quite'}</p>
+   <div>Answer: <b>${L[q.a]}. ${esc(q.o[q.a][0])}</b></div>${q.e ? `<p style="margin:10px 0 0">${esc(q.e).replace(/\n/g, '<br>')}</p>` : ''}`;
+  if (q.calc && !ok) h += `<div class="hint"><b>Formula:</b> <a href="#search" data-cf="${q.c}">see the Chapter ${q.c} formulas</a></div>`;
+  return h + '</div>' }
+function answer(k){ const q = byId.get(S.ids[S.i]); if (S.pick != null) return; S.pick = k; seen[q.id] = 1; S.n++;
+  if (k === q.a) { S.right++; known[q.id] = 1; if (wrong[q.id] && Date.now() - wrong[q.id] > 10 * 60 * 1000) delete wrong[q.id] }
+  else { known[q.id] = 0; wrong[q.id] = Date.now(); if (!S.re.includes(q.id)) { S.re.push(q.id); S.ids.splice(Math.min(S.i + 5, S.ids.length), 0, q.id) } }
+  save(); store.set('sess', S); renderStudy();
+  if (k === q.a && prefs.auto) autoT = setTimeout(next, 1100);
+  else { const r = $('#v-study .res'); if (r && r.getBoundingClientRect().top > innerHeight * .6) r.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'}) } }
+function next(){ clearTimeout(autoT); if (!S || S.pick == null) return; S.i++; S.pick = null;
+  if (S.i >= S.ids.length) { S.end = true; const p = passes[S.k]; if (S.pr != null && p && p.r === S.pr) { p.r++; store.set('pass', passes) } }
+  store.set('sess', S); renderStudy(); window.scrollTo({top:0}) }
+function renderStudy(){ const v = $('#v-study');
+  if (!S) { v.innerHTML = `<div class="study"><h2>No set chosen yet</h2><p class="muted">Go to Home and choose a set to begin.</p><button class="btn pri" onclick="location.hash='home'">Back to Home</button></div>`; return }
+  const d = deckOf(S.k);
+  if (S.end) { const pct = S.n ? Math.round(S.right / S.n * 100) : 0, nW = Object.keys(wrong).length;
+    v.innerHTML = `<div class="study card done flip"><h2>Round finished!</h2><div class="big">${S.right}<small>/${S.n}</small></div><p class="muted">${esc(d.t)} · ${pct}% of answers correct${S.re.length ? ` · ${pl(S.re.length, 'missed question')} repeated` : ''}</p>
+     ${roundNote(d)}
+     <div class="row" style="justify-content:center"><button class="btn pri" id="again">${againTxt()}</button>${nW ? `<button class="btn hot" id="toW">Review ${pl(nW, 'missed question')}</button>` : ''}<button class="btn" id="home">Back to Home</button></div></div>`;
+    $('#again').onclick = () => start(S.k); $('#home').onclick = () => { location.hash = 'home' }; if (nW) $('#toW').onclick = () => start('wrong'); return }
+  const q = byId.get(S.ids[S.i]), show = S.pick != null, c = CH.find(x => x.n === q.c);
+  v.innerHTML = `<div class="study"><div class="shead"><div><b>${esc(d.t)}</b> <span class="muted">${roundTxt() ? '· ' + roundTxt() + ' ' : ''}· question ${S.i + 1}/${S.ids.length}</span></div>
+   <div class="row"><label class="toggle"><input type="checkbox" id="auto" ${prefs.auto ? 'checked' : ''}> Go to the next question when correct</label></div></div>
+   <div class="prog"><i style="width:${S.i / S.ids.length * 100}%"></i></div>
+   <div class="card flip" id="card"><div class="meta"><span>${esc(q.id)} · Chapter ${c.n}</span><span class="tag">${dname(q.d)}${q.calc ? ' · Calculation' : ''}${S.ids.indexOf(q.id) < S.i ? ' · repeat' : ''}</span>${starBtn(q.id)}</div>
+   <p class="qen">${esc(q.q)}</p>
+   <div class="opts">${optsHtml(q, S.pick, show)}</div>${show ? explain(q, S.pick) : '<p class="muted" style="margin:8px 0 0">Choose the answer you think is correct. Shortcut keys: A–D.</p>'}</div>
+   <div class="ctl"><button class="linkb" id="quit">Stop this round</button>${show ? `<button class="btn pri" id="nx">Next question →</button>` : ''}</div></div>`;
+  v.querySelectorAll('.opt:not([disabled])').forEach(b => b.onclick = () => answer(+b.dataset.k));
+  if (show) $('#nx').onclick = next;
+  $('#quit').onclick = () => { S.end = true; store.set('sess', S); renderStudy() };
+  $('#auto').onchange = e => { prefs.auto = e.target.checked; store.set('prefs', prefs); if (!prefs.auto) clearTimeout(autoT) };
+  v.querySelectorAll('[data-cf]').forEach(a => a.onclick = () => { openCh = +a.dataset.cf });
+  const card = $('#card'); let x0 = null;
+  card.addEventListener('touchstart', e => { x0 = e.touches[0].clientX }, {passive:true});
+  card.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (dx < -60 && S.pick != null) next() }) }
+
+/* ---------- exam ---------- */
+const QUOTA = {1:4, 2:4, 3:5, 4:4, 5:5, 6:4, 7:4}, SLOTS = {4:[1,2,2,3], 5:[1,1,2,2,3]};
+let ex = store.get('exam', null), tick = 0;
+const pickBy = (pool, used, ds, calcFn) => ds.map(d => { const tries = [q => q.d === d && (!calcFn || !calcFn(d) || q.calc), q => q.d === d, q => Math.abs(q.d - d) === 1, () => true];
+  for (const t of tries) { const g = pool.find(q => !used.has(q.id) && t(q)); if (g) { used.add(g.id); return g } } return null }).filter(Boolean).sort((a, b) => a.d - b.d);
+function newEx(ids, mode){ return {ids, mode, ans: Array(ids.length).fill(null), cur:0, start:Date.now(), dur:ids.length * 60000, done:false} }
+function makeExam(){ const ids = []; CH.forEach(c => { const pool = shuffle(Q.filter(q => q.c === c.n)), used = new Set();
+  pickBy(pool, used, SLOTS[QUOTA[c.n]], d => d === 3 && (c.n === 3 || c.n === 5 || (c.n === 6 && Math.random() < .5))).forEach(q => ids.push(q.id)) }); return newEx(ids, 0) }
+const makeQuiz = n => newEx(pickBy(shuffle(Q.filter(q => q.c === n)), new Set(), [1,1,1,2,2,2,2,3,3,3]).map(q => q.id), n);
+const left = () => Math.max(0, ex.start + ex.dur - Date.now());
+const fmt = ms => { const s = Math.ceil(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') };
+const saveEx = () => store.set('exam', ex);
+function submit(){ ex.done = true; ex.end = Math.min(Date.now(), ex.start + ex.dur); clearInterval(tick);
+  const qs = ex.ids.map(id => byId.get(id)); ex.score = qs.filter((q, i) => ex.ans[i] === q.a).length;
+  qs.forEach((q, i) => { seen[q.id] = 1; if (ex.ans[i] === q.a) known[q.id] = 1; else { known[q.id] = 0; wrong[q.id] = Date.now() } }); save();
+  const h = store.get('hist', []); h.unshift({s:ex.score, n:qs.length, m:ex.mode, f:ex.full ? 1 : 0, st:ex.st ? 1 : 0}); store.set('hist', h.slice(0, 8)); saveEx(); renderExam(); window.scrollTo({top:0}) }
+function renderExam(){ const v = $('#v-exam'); clearInterval(tick);
+  if (!ex) { const hist = store.get('hist', []), qc = store.get('quizCh', 1);
+    v.innerHTML = `<div class="modes"><div class="card"><h2>30-question mock exam</h2><p>30 questions in 30 minutes covering all 7 chapters. Each chapter goes from easy to hard, and chapters 3 and 5 always include calculations.</p><button class="btn pri" id="exA">Start 30 questions</button></div>
+     <div class="card"><h2>Quick one-chapter quiz</h2><p>10 questions in 10 minutes: 3 easy, 4 medium, 3 hard.</p><p><select id="qc" aria-label="Choose a chapter">${CH.map(c => `<option value="${c.n}" ${c.n === qc ? 'selected' : ''}>Chapter ${c.n} · ${esc(c.s)}</option>`).join('')}</select></p><button class="btn" id="exB">Start 10 questions</button></div></div>
+     <p class="muted">The exam is submitted automatically when time runs out. Wrong and blank answers go into “Missed questions”. Press “Star” on any question you want to remember.${hist.length ? ' Recent: ' + hist.map(x => (x.m ? (x.f ? 'Full C' : 'C') + x.m + ' ' : x.st ? 'Standard ' : '') + x.s + '/' + x.n).join(' · ') : ''}</p>`;
+    $('#exA').onclick = () => { ex = makeExam(); saveEx(); renderExam() };
+    $('#qc').onchange = e => store.set('quizCh', +e.target.value);
+    $('#exB').onclick = () => { ex = makeQuiz(+$('#qc').value); saveEx(); renderExam() }; return }
+  if (!ex.done && left() <= 0) { submit(); return }
+  ex.done ? examResult(v) : examTaking(v) }
+function examTaking(v){ const i = ex.cur, N = ex.ids.length, q = byId.get(ex.ids[i]), nA = ex.ans.filter(a => a != null).length;
+  v.innerHTML = `<div class="study"><div class="ebar"><div><span class="timer" id="tm">${fmt(left())}</span> <span class="muted">${nA}/${N} answered${ex.mode ? ' · ' + (ex.full ? 'Full ' : '') + 'Chapter ' + ex.mode : ex.st ? ' · Standard' : ''}</span></div><button class="btn hot" id="sub">Submit</button></div>
+   <div class="card"><div class="meta"><span>Question ${i + 1}/${N} · Chapter ${q.c}</span>${starBtn(q.id)}</div><p class="qen">${esc(q.q)}</p>
+   <div class="opts">${q.o.map((o, k) => `<button class="opt ${ex.ans[i] === k ? 'sel' : ''}" data-k="${k}"><span class="l">${L[k]}</span><span>${esc(o[0])}</span></button>`).join('')}</div></div>
+   <div class="ctl"><button class="btn" id="pv" ${i ? '' : 'disabled'}>← Previous</button><button class="btn pri" id="nv" ${i < N - 1 ? '' : 'disabled'}>Next →</button></div>
+   <div class="sheet">${ex.ids.map((id, k) => `<button data-k="${k}" class="${ex.ans[k] != null ? 'a' : ''} ${k === i ? 'cur' : ''} ${star[id] ? 's' : ''}" aria-label="Question ${k + 1}">${k + 1}${ex.ans[k] != null ? L[ex.ans[k]] : ''}</button>`).join('')}</div></div>`;
+  v.querySelectorAll('.opts .opt').forEach(b => b.onclick = () => { const k = +b.dataset.k; ex.ans[i] = ex.ans[i] === k ? null : k; saveEx(); examTaking(v) });
+  v.querySelectorAll('.sheet button').forEach(b => b.onclick = () => { ex.cur = +b.dataset.k; saveEx(); examTaking(v) });
+  $('#pv').onclick = () => { ex.cur--; saveEx(); examTaking(v) }; $('#nv').onclick = () => { ex.cur++; saveEx(); examTaking(v) };
+  $('#sub').onclick = () => { const un = N - ex.ans.filter(a => a != null).length; ask('Submit the exam?', (un ? `${pl(un)} not answered. ` : '') + 'You cannot change your answers after submitting.', submit) };
+  tick = setInterval(() => { const t = $('#tm'); if (!t) { clearInterval(tick); return } const l = left(); t.textContent = fmt(l); t.classList.toggle('low', l < 120000); if (l <= 0) submit() }, 1000) }
+function examResult(v){ const qs = ex.ids.map(id => byId.get(id)), s = ex.score, N = qs.length, nW = N - s;
+  const rows = CH.map(c => { const idx = qs.map((q, i) => q.c === c.n ? i : -1).filter(i => i >= 0); return {c, n:idx.length, r:idx.filter(i => ex.ans[i] === qs[i].a).length} }).filter(x => x.n);
+  v.innerHTML = `<div class="study"><div class="card done"><div class="big">${s}<small>/${N}</small></div><h2>Score ${(s / N * 10).toFixed(1)} / 10</h2><p class="muted">Time taken: ${fmt(ex.end - ex.start)}${rows.filter(x => x.r / x.n < .6).length ? ' · Review: ' + rows.filter(x => x.r / x.n < .6).map(x => 'C' + x.c.n).join(', ') : ''}</p>
+   <div class="row" style="justify-content:center">${nW ? `<button class="btn hot" id="toW">Review ${pl(nW, 'missed question')} now</button>` : ''}<button class="btn pri" id="exN">New exam</button></div>
+   <div style="margin-top:14px;text-align:left">${rows.map(x => `<div class="wrow g"><span>C${x.c.n}</span><span class="bar"><i style="width:${x.r / x.n * 100}%;${x.r / x.n < .6 ? 'background:var(--bad)' : ''}"></i></span><span>${x.r}/${x.n}</span></div>`).join('')}</div></div>
+   ${qs.map((q, i) => ex.ans[i] === q.a ? '' : `<div class="rev"><div class="meta"><span>Question ${i + 1} · ${esc(q.id)}</span>${starBtn(q.id)}</div><p class="qen" style="font-size:18px">${esc(q.q)}</p><div class="opts">${q.o.map((o, k) => `<button class="opt ${k === q.a ? 'right' : k === ex.ans[i] ? 'wrong' : ''}" disabled><span class="l">${L[k]}</span><span>${mk(o[0])}</span></button>`).join('')}</div>${q.e ? `<p class="muted">${esc(q.e)}</p>` : ''}</div>`).join('')}</div>`;
+  $('#exN').onclick = () => { ex = null; store.set('exam', null); renderExam(); window.scrollTo({top:0}) };
+  if (nW) $('#toW').onclick = () => { ex = null; store.set('exam', null); start('wrong') } }
+
+/* ---------- search + theory ---------- */
+const IDX = Q.map(q => fold([q.id, q.q, ...q.o.flat(), q.e || ''].join(' ')));
+let sqT = 0, openCh = null;
+function doSearch(){ const terms = fold($('#sq').value.trim()).split(/\s+/).filter(Boolean);
+  if (!terms.length) { $('#sqStat').textContent = ''; $('#sqList').innerHTML = ''; return }
+  const res = terms.map(t => new RegExp('(^|[^a-z0-9])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (t.length <= 3 ? '($|[^a-z0-9])' : '')));
+  const hits = Q.filter((q, i) => res.every(r => r.test(IDX[i])));
+  $('#sqStat').textContent = hits.length ? `${pl(hits.length)} found${hits.length > 40 ? ', showing the first 40' : ''}` : 'No questions found. Try another word.';
+  $('#sqList').innerHTML = hits.slice(0, 40).map(q => `<div class="hit"><div class="meta" style="margin:0"><span>${esc(q.id)} · Chapter ${q.c}${q.calc ? ' · Calculation' : ''}</span>${starBtn(q.id)}</div><p class="qen" style="font-size:17px;margin:4px 0">${esc(q.q)}</p>
+    <details><summary>Show answer</summary>${explain(q, null)}</details></div>`).join('') }
+$('#sq').addEventListener('input', () => { clearTimeout(sqT); sqT = setTimeout(doSearch, 200) });
+function renderTra(){ const fs = CH.flatMap(c => c.secs.filter(s => s.calc).map(s => ({c, s})));
+  $('#theory').innerHTML = `<h2>Theory &amp; formulas</h2>
+   <details class="ch" data-n="-1"><summary>Abbreviations</summary><div class="chb"><p class="muted">Look up any unfamiliar abbreviation here.</p><table><thead><tr><th>Abbreviation</th><th>Full term</th><th>Plain meaning</th></tr></thead><tbody>${(window.ABBR || []).map(a => `<tr><td><b>${esc(a[0])}</b></td><td>${esc(a[1])}</td><td>${esc(a[2])}</td></tr>`).join('')}</tbody></table></div></details>
+   <details class="ch" data-n="0" ${openCh === 0 ? 'open' : ''}><summary>All calculation formulas</summary><div class="chb">${fs.map(x => `<h3>Chapter ${x.c.n} · ${esc(x.s.t)}</h3>${x.s.h}`).join('')}</div></details>
+   ${CH.map(c => `<details class="ch" data-n="${c.n}" ${openCh === c.n ? 'open' : ''}><summary>Chapter ${c.n}. ${esc(c.vi)}</summary><div class="chb">${c.intro || ''}${c.secs.map(s => `<h3>${esc(s.t)}</h3>${s.h}`).join('')}<p><button class="btn pri" data-st="c${c.n}">Practice this chapter →</button></p></div></details>`).join('')}`;
+  $('#theory').querySelectorAll('[data-st]').forEach(b => b.onclick = () => start(b.dataset.st));
+  $('#theory').querySelectorAll('.scroll, table').forEach(t => { if (!t.closest('.scroll')) { const w = document.createElement('div'); w.className = 'scroll'; t.before(w); w.append(t) } });
+  if (openCh != null) { const d = $(`#theory details[data-n="${openCh}"]`); if (d) setTimeout(() => d.scrollIntoView({behavior:'smooth'}), 50); openCh = null } }
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown', e => { if (e.target.closest('input,select,textarea') || !$('#modal').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  const v = location.hash.slice(1), k = e.key.toUpperCase(), n = 'ABCD'.indexOf(k) >= 0 ? 'ABCD'.indexOf(k) : '1234'.indexOf(e.key);
+  if (v === 'study' && S && !S.end) { if (n >= 0 && e.key.length === 1 && S.pick == null) answer(n); else if ((e.key === 'Enter' || e.key === 'ArrowRight' || e.key === ' ') && S.pick != null) { e.preventDefault(); next() } }
+  if (v === 'exam' && ex && !ex.done) { if (n >= 0 && e.key.length === 1) { ex.ans[ex.cur] = n; saveEx(); renderExam() } else if (e.key === 'ArrowRight' && ex.cur < ex.ids.length - 1) { ex.cur++; saveEx(); renderExam() } else if (e.key === 'ArrowLeft' && ex.cur > 0) { ex.cur--; saveEx(); renderExam() } } });
+
+route();
+}
+</script>
+</body>
+</html>
